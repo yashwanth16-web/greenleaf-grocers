@@ -1,9 +1,17 @@
 # Design and Evaluation of a Transactional Inventory, Billing, and Analytics Web System for Small Grocery Retailers
 
-**Student Author** *(Replace with Your Name)*  
-Department of Computer Science and Engineering  
-*(Your College / University Name, City, India)*  
-`email@example.com`
+*Data Analyst Internship at Unified Mentor · Academic Year: 2026–2027*
+
+**Submitted by**  
+**KARAMALA DIVYA YASWANTH**  
+UMID: `UMID150826105841`  
+Internship Role: Data Analyst Intern · Organization: Unified Mentor  
+Internship Duration: 20/08/2026 – 20/02/2027  
+Bachelor of Technology (B.Tech), Department of Computer Science and Engineering  
+Vellore Institute of Technology (VIT), Vellore  
+
+**Repository:** https://github.com/yashwanth16-web/greenleaf-grocers  
+**Live Deployment:** https://greenleaf-grocers-kdva9dhmcnsiz3ynfvqdlf.streamlit.app/
 
 ---
 
