@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Supplier' if supplier else 'Add Supplier' }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="page-title mb-0">{{ 'Edit Supplier' if supplier else 'Add Supplier' }}</h2>
+      <a href="{{ url_for('suppliers.list_suppliers') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back
+      </a>
+    </div>
+
+    <div class="gl-card p-4">
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="mb-3">
+          <label for="name" class="form-label fw-semibold small">Supplier Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="name" name="name" value="{{ form_data.get('name', '') }}" maxlength="120" required />
+        </div>
+
+        <div class="mb-3">
+          <label for="phone" class="form-label fw-semibold small">Phone Number <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="phone" name="phone" value="{{ form_data.get('phone', '') }}" placeholder="+91 98450 12345" maxlength="20" required />
+        </div>
+
+        <div class="mb-4">
+          <label for="email" class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+          <input type="email" class="form-control" id="email" name="email" value="{{ form_data.get('email', '') }}" placeholder="orders@vendor.in" maxlength="120" required />
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{{ url_for('suppliers.list_suppliers') }}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-gl px-4">
+            <i class="bi bi-check-lg me-1"></i>{{ 'Save Changes' if supplier else 'Add Supplier' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

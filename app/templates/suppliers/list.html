@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="page-title mb-0">Suppliers</h2>
+    <p class="text-muted small mb-0">Trusted vendors supplying inventory to GreenLeaf Grocers.</p>
+  </div>
+  <a href="{{ url_for('suppliers.create_supplier') }}" class="btn btn-gl">
+    <i class="bi bi-plus-lg me-1"></i>Add Supplier
+  </a>
+</div>
+
+<div class="gl-card">
+  <div class="gl-card-header">
+    <i class="bi bi-truck text-success me-2"></i>{{ suppliers|length }} Registered Supplier(s)
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Supplier Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th class="text-center">Active Products</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in suppliers %}
+        <tr>
+          <td class="text-muted">#{{ s.supplier_id }}</td>
+          <td class="fw-semibold">{{ s.name }}</td>
+          <td>{{ s.phone }}</td>
+          <td><a href="mailto:{{ s.email }}" class="text-decoration-none">{{ s.email }}</a></td>
+          <td class="text-center">
+            <span class="badge badge-soft-success">{{ s.active_product_count }}</span>
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('suppliers.edit_supplier', supplier_id=s.supplier_id) }}" class="btn btn-sm btn-outline-gl">
+              <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-5">No suppliers registered yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

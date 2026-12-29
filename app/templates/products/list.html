@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="page-title mb-0">Products &amp; Inventory</h2>
+    <p class="text-muted small mb-0">
+      Manage stock, pricing, reorder levels, and expiry dates. Deleting only deactivates a product so past bills remain intact.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('products.import_csv') }}" class="btn btn-outline-gl">
+      <i class="bi bi-file-earmark-arrow-up me-1"></i>Import CSV
+    </a>
+    <a href="{{ url_for('products.create_product') }}" class="btn btn-gl">
+      <i class="bi bi-plus-lg me-1"></i>Add Product
+    </a>
+  </div>
+</div>
+
+<!-- Search & Filters -->
+<div class="gl-card p-3 mb-4">
+  <form method="get" action="{{ url_for('products.list_products') }}" class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label small fw-semibold mb-1" for="q">Search by Name</label>
+      <div class="input-group">
+        <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" id="q" name="q" value="{{ q }}" placeholder="e.g. Milk, Basmati, Apples..." />
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1" for="category">Category</label>
+      <select class="form-select" id="category" name="category">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1" for="status">Stock Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active Products</option>
+        <option value="in_stock" {% if selected_status == 'in_stock' %}selected{% endif %}>Healthy In Stock</option>
+        <option value="low_stock" {% if selected_status == 'low_stock' %}selected{% endif %}>Low Stock (≤ Reorder)</option>
+        <option value="out_of_stock" {% if selected_status == 'out_of_stock' %}selected{% endif %}>Out of Stock (0)</option>
+        <option value="expiring_soon" {% if selected_status == 'expiring_soon' %}selected{% endif %}>Expiring Soon (≤15d)</option>
+        <option value="expired" {% if selected_status == 'expired' %}selected{% endif %}>Expired</option>
+        <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive (Deleted)</option>
+        <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All (Incl. Inactive)</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-gl flex-grow-1">Filter</button>
+      <a href="{{ url_for('products.list_products') }}" class="btn btn-outline-secondary" title="Reset">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Products Table -->
+<div class="gl-card">
+  <div class="gl-card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-box-seam text-success me-2"></i>Showing {{ products|length }} product(s)</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Supplier</th>
+          <th class="text-end">Price</th>
+          <th class="text-center">Stock / Reorder</th>
+          <th>Expiry Date</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr class="{% if not p.is_active %}opacity-50{% endif %}">
+          <td class="fw-semibold">{{ p.name }}</td>
+          <td><span class="badge badge-soft-secondary">{{ p.category }}</span></td>
+          <td class="small">{{ p.supplier.name if p.supplier else '—' }}</td>
+          <td class="text-end fw-semibold">{{ p.unit_price|inr }}</td>
+          <td class="text-center">
+            <span class="fw-bold {% if p.stock_qty <= p.reorder_level and p.is_active %}text-danger{% endif %}">
+              {{ p.stock_qty }}
+            </span>
+            <span class="text-muted small">/ {{ p.reorder_level }}</span>
+          </td>
+          <td class="small">
+            {% if p.expiry_date %}
+              {{ p.expiry_date.strftime('%d %b %Y') }}
+              {% if p.is_expired %}
+                <span class="text-danger fw-semibold">(expired)</span>
+              {% elif p.is_expiring_soon %}
+                <span class="text-warning fw-semibold">({{ p.days_to_expiry }}d left)</span>
+              {% endif %}
+            {% else %}
+              <span class="text-muted">N/A</span>
+            {% endif %}
+          </td>
+          <td>
+            {% set st = p.stock_status %}
+            {% if st == 'In Stock' %}
+              <span class="badge badge-soft-success">{{ st }}</span>
+            {% elif st in ('Low Stock', 'Expiring Soon') %}
+              <span class="badge badge-soft-warning">{{ st }}</span>
+            {% elif st in ('Expired', 'Out of Stock') %}
+              <span class="badge badge-soft-danger">{{ st }}</span>
+            {% else %}
+              <span class="badge badge-soft-secondary">{{ st }}</span>
+            {% endif %}
+          </td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('products.edit_product', product_id=p.product_id) }}" class="btn btn-sm btn-outline-gl" title="Edit">
+              <i class="bi bi-pencil"></i>
+            </a>
+            {% if p.is_active %}
+            <form method="post" action="{{ url_for('products.delete_product', product_id=p.product_id) }}" class="d-inline" onsubmit="return confirm('Deactivate {{ p.name|e }}? It will be hidden from billing, while past sales remain intact.');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Deactivate">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('products.restore_product', product_id=p.product_id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-sm btn-outline-success" title="Restore">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-5">
+            No products matched your filters.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

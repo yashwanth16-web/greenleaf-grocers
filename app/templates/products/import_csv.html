@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Import Products CSV{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h2 class="page-title mb-0">Bulk Import Products (CSV)</h2>
+        <p class="text-muted small mb-0">
+          Every row is validated before importing. If <strong>any</strong> row has an error, <strong>nothing is imported</strong>.
+        </p>
+      </div>
+      <a href="{{ url_for('products.download_sample_csv') }}" class="btn btn-outline-gl btn-sm">
+        <i class="bi bi-download me-1"></i>Download Sample CSV
+      </a>
+    </div>
+
+    {% if errors %}
+    <div class="alert alert-danger shadow-sm mb-4">
+      <div class="fw-bold mb-2">
+        <i class="bi bi-exclamation-octagon me-1"></i>
+        Import Cancelled — {{ errors|length }} Validation Error(s) Found (0 products imported):
+      </div>
+      <ul class="mb-0 small">
+        {% for err in errors %}
+          <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="gl-card p-4 mb-4">
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="mb-3">
+          <label for="csv_file" class="form-label fw-semibold">Choose CSV File (.csv, UTF-8)</label>
+          <input class="form-control form-control-lg" type="file" id="csv_file" name="csv_file" accept=".csv,text/csv" required />
+        </div>
+        <button type="submit" class="btn btn-gl px-4">
+          <i class="bi bi-upload me-1"></i>Validate &amp; Import
+        </button>
+        <a href="{{ url_for('products.list_products') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </form>
+    </div>
+
+    <div class="gl-card p-4">
+      <h6 class="fw-bold mb-2"><i class="bi bi-table text-success me-2"></i>Required CSV Columns</h6>
+      <p class="small text-muted mb-2">First row must contain these exact headers:</p>
+      <pre class="bg-light p-3 rounded small mb-3"><code>name,category,unit_price,stock_qty,reorder_level,expiry_date,supplier_name
+Organic Brown Eggs (12 pcs),Dairy,115.00,40,10,2027-01-25,Sahyadri Dairy Cooperative
+GreenLeaf Rock Salt (1 kg),Spices &amp; Oils,48.50,80,15,,Deccan Spices &amp; Oils</code></pre>
+      <ul class="small text-muted mb-0">
+        <li><code>unit_price</code>: positive number (&gt; 0), at most 2 decimal places.</li>
+        <li><code>stock_qty</code> &amp; <code>reorder_level</code>: whole numbers ≥ 0.</li>
+        <li><code>expiry_date</code>: optional, format <code>YYYY-MM-DD</code>.</li>
+        <li><code>supplier_name</code>: must match an existing supplier name (case-insensitive).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
