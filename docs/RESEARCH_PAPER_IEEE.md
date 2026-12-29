@@ -8,10 +8,7 @@ UMID: `UMID150826105841`
 Internship Role: Data Analyst Intern · Organization: Unified Mentor  
 Internship Duration: 20/08/2026 – 20/02/2027  
 Bachelor of Technology (B.Tech), Department of Computer Science and Engineering  
-Vellore Institute of Technology (VIT), Vellore  
-
-**Repository:** https://github.com/yashwanth16-web/greenleaf-grocers  
-**Live Deployment:** https://greenleaf-grocers-kdva9dhmcnsiz3ynfvqdlf.streamlit.app/
+Vellore Institute of Technology (VIT), Vellore
 
 ---
 
@@ -178,7 +175,7 @@ Testing in a real browser also caught a subtle issue that unit tests alone misse
 
 ## IX. LIMITATIONS AND FUTURE WORK
 
-Two honest limitations remain. First, free-tier Streamlit Community Cloud containers use ephemeral local storage; while automatic re-seeding keeps the live demo healthy, a real store would swap SQLite for managed PostgreSQL. Second, our stock turnover estimate assumes zero restocks during the selected date window; adding a dedicated `stock_movements` ledger for deliveries and wastage would turn that estimate into an exact figure. Natural next additions include a 7-day sales forecast, barcode scanner input at the POS screen, automated low-stock email alerts, and Docker packaging.
+Two honest limitations remain. First, free-tier Streamlit Community Cloud containers use ephemeral local storage; while automatic re-seeding keeps the cloud deployment healthy, a real store would swap SQLite for managed PostgreSQL. Second, our stock turnover estimate assumes zero restocks during the selected date window; adding a dedicated `stock_movements` ledger for deliveries and wastage would turn that estimate into an exact figure. Natural next additions include a 7-day sales forecast, barcode scanner input at the POS screen, automated low-stock email alerts, and Docker packaging.
 
 ## X. CONCLUSION
 
