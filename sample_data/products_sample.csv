@@ -1,0 +1,6 @@
+name,category,unit_price,stock_qty,reorder_level,expiry_date,supplier_name
+Organic Brown Eggs (12 pcs),Dairy,115.00,40,10,2027-02-15,Sahyadri Dairy Cooperative
+Kaveri Filtered Coffee (250g),Beverages,185.00,30,8,2027-06-30,Nilgiri Brews & Teas
+Himalayan Pink Salt (1 kg),Spices & Oils,79.50,55,15,,Deccan Spices & Oils
+Whole Wheat Rusk (300g),Snacks & Biscuits,48.00,25,8,2027-03-20,Golden Harvest Foods
+Fresh Coriander Bunch,Fresh Produce,15.00,35,10,2027-01-05,FreshValley Farms

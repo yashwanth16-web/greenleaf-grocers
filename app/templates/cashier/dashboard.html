@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Cashier Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="page-title mb-0">Hello, {{ current_user.username }}!</h2>
+    <p class="text-muted small mb-0">
+      Your shift summary for {{ today.strftime('%A, %d %B %Y') }}
+    </p>
+  </div>
+  <a href="{{ url_for('billing.new_bill') }}" class="btn btn-gl btn-lg px-4">
+    <i class="bi bi-cart-plus me-2"></i>Create New Bill
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="kpi-card d-flex align-items-start gap-3">
+      <div class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-currency-rupee"></i></div>
+      <div>
+        <div class="kpi-label">My Sales Today</div>
+        <div class="kpi-value">{{ my_revenue|inr }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="kpi-card d-flex align-items-start gap-3">
+      <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-receipt"></i></div>
+      <div>
+        <div class="kpi-label">Bills Completed</div>
+        <div class="kpi-value">{{ my_bill_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="kpi-card d-flex align-items-start gap-3">
+      <div class="kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-bag-check"></i></div>
+      <div>
+        <div class="kpi-label">Units Billed</div>
+        <div class="kpi-value">{{ my_units }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gl-card">
+  <div class="gl-card-header">
+    <i class="bi bi-clock-history text-success me-2"></i>My Bills for Today
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Invoice No</th>
+          <th>Time</th>
+          <th class="text-center">Items</th>
+          <th class="text-end">Discount</th>
+          <th class="text-end">Total</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bill in bills %}
+        <tr>
+          <td class="fw-semibold">{{ bill.invoice_number }}</td>
+          <td>{{ bill.sale_time.strftime('%I:%M %p') }}</td>
+          <td class="text-center">{{ bill.total_items }}</td>
+          <td class="text-end text-muted">{{ bill.discount|inr }}</td>
+          <td class="text-end fw-bold text-success">{{ bill.total_amount|inr }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('billing.view_bill', sale_id=bill.sale_id) }}" class="btn btn-sm btn-outline-gl">
+              <i class="bi bi-printer me-1"></i>View / Print
+            </a>
+            <a href="{{ url_for('billing.download_bill_pdf', sale_id=bill.sale_id) }}" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-file-pdf"></i> PDF
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-5">
+            You have not created any bills today yet.<br />
+            <a href="{{ url_for('billing.new_bill') }}" class="btn btn-gl mt-3">
+              <i class="bi bi-cart-plus me-1"></i>Start Your First Bill
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

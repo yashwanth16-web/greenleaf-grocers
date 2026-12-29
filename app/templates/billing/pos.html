@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}New Bill · POS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="page-title mb-0">Point of Sale — New Bill</h2>
+    <p class="text-muted small mb-0">
+      Search products, adjust quantities, apply a flat discount, and confirm. Stock updates atomically in one transaction.
+    </p>
+  </div>
+  <span class="badge badge-soft-info px-3 py-2">Cashier: {{ current_user.username }}</span>
+</div>
+
+<div class="row g-3">
+  <!-- Product Search & Grid -->
+  <div class="col-12 col-lg-7">
+    <div class="gl-card p-3 h-100">
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-sm-7">
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+            <input type="text" id="pos-search" class="form-control" placeholder="Search product name or category..." autofocus />
+          </div>
+        </div>
+        <div class="col-12 col-sm-5">
+          <select id="pos-category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div id="pos-catalog" class="row g-2 pos-product-grid"></div>
+    </div>
+  </div>
+
+  <!-- Live Bill Cart -->
+  <div class="col-12 col-lg-5">
+    <div class="gl-card pos-cart-panel">
+      <div class="gl-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-cart3 text-success me-2"></i>Current Bill</span>
+        <span class="badge badge-soft-success" id="cart-item-count">0 items</span>
+      </div>
+
+      <div class="p-3">
+        <div id="pos-error-box" class="alert alert-danger py-2 small d-none"></div>
+
+        <div class="table-responsive" style="max-height: 36vh; overflow-y: auto;">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="cart-body"></tbody>
+          </table>
+        </div>
+
+        <div id="cart-empty" class="text-center text-muted py-4 small">
+          <i class="bi bi-basket2 fs-2 d-block mb-1 opacity-50"></i>
+          Click <strong>Add to Bill</strong> on any in-stock product to begin.
+        </div>
+
+        <hr class="my-3" />
+
+        <form method="post" action="{{ url_for('billing.new_bill') }}" id="bill-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div id="cart-hidden-inputs"></div>
+
+          <div class="row align-items-center g-2 mb-3">
+            <div class="col-6">
+              <label for="discount-input" class="form-label small fw-semibold mb-0">
+                Flat Discount (₹)
+              </label>
+            </div>
+            <div class="col-6">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">₹</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value="0"
+                  id="discount-input"
+                  name="discount"
+                  class="form-control text-end"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-light rounded-3 p-3 mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted">Subtotal</span>
+              <span id="cart-subtotal" class="fw-semibold">₹0.00</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-muted">Discount</span>
+              <span id="cart-discount" class="text-danger fw-semibold">₹0.00</span>
+            </div>
+            <div class="d-flex justify-content-between border-top pt-2">
+              <span class="fw-bold fs-6">Grand Total</span>
+              <span id="cart-total" class="fw-bold fs-5 text-success">₹0.00</span>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button" id="clear-cart-btn" class="btn btn-outline-secondary">
+              Clear
+            </button>
+            <button type="submit" id="confirm-bill-btn" class="btn btn-gl flex-grow-1 py-2" disabled>
+              <i class="bi bi-check2-circle me-1"></i>Confirm &amp; Save Bill
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.POS_PRODUCTS = {{ products|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/billing.js') }}"></script>
+{% endblock %}
