@@ -94,49 +94,8 @@ erDiagram
 └── requirements.txt
 ```
 
----
 
-## 🚀 Setup & Run Instructions
 
-### Option 1: Run the Flask Web App (Bootstrap 5 + Jinja2)
-
-```powershell
-# 1. Create and activate virtual environment
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Seed realistic sample data (56 products, 7 suppliers, 3 users, 560 sales)
-python seed_data.py
-
-# 4. Run the development server
-python run.py
-```
-
-Open **http://127.0.0.1:5000** in your browser.
-
-### Option 2: Run / Deploy with Streamlit (`streamlit_app.py`)
-
-Because Streamlit Community Cloud runs Streamlit scripts (not Flask/WSGI apps), this repo also includes `streamlit_app.py`, which reuses the exact same SQLAlchemy models, exact-paise money logic, validation, PDF invoice generator, and `pandas` analytics. The database auto-seeds on first launch.
-
-```powershell
-streamlit run streamlit_app.py
-```
-
-To deploy on **Streamlit Community Cloud**:
-1. Go to https://share.streamlit.io and sign in with GitHub.
-2. Click **Create app**.
-3. Select this repository, branch **`main`** (or **`master`**), and main file path **`streamlit_app.py`**.
-4. Click **Deploy!**
-
-To wipe and re-seed the database:
-```powershell
-python seed_data.py --reset
-```
-
----
 
 ## 🔐 Demo Login Credentials
 
